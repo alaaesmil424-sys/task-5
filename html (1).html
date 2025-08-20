@@ -1,0 +1,51 @@
+<html>
+    <body>
+
+        <canvas id="glcanvas" width="400" height="400"></canvas>
+
+        <script>
+            const canvas = document.getElementById("glcanvas");
+            const gl = canvas.getContext("webgl");
+
+            const vs = gl.createShader(gl.VERTEX_SHADER);
+            gl.shaderSource(vs, `
+            attribute vec2 a;
+            void main() {
+                gl_Position = vec4(a, 0, 1);
+            }
+            `);
+            gl.compileShader(vs);
+
+            const fs = gl.createShader(gl.FRAGMENT_SHADER);
+            gl.shaderSource(fs, `
+            void main() {
+                gl_FragColor = vec4(1, 0, 0, 1); 
+            }
+            `);
+            gl.compileShader(fs);
+
+            const prog = gl.createProgram();
+            gl.attachShader(prog, vs);
+            gl.attachShader(prog, fs);
+            gl.linkProgram(prog);
+            gl.useProgram(prog);
+
+            const data = new Float32Array([
+               -0.5,  0.5,
+                0.0, -0.5,
+                0.5, 0.5
+            ]);
+            const buf = gl.createBuffer();
+            gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+            gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
+
+            const loc = gl.getAttribLocation(prog, "a");
+            gl.enableVertexAttribArray(loc);
+            gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+
+            gl.clearColor(0, 0, 0, 1);
+            gl.clear(gl.COLOR_BUFFER_BIT);
+            gl.drawArrays(gl.TRIANGLES, 0, 3);
+        </script>
+    </body>
+</html>
